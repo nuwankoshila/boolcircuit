@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Boolean Logic Circuit Builder</title>
+<meta name="description" content="Turn a Boolean expression into a truth table, step-by-step simplification, and an interactive logic circuit diagram." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<div id="aria-live-region" class="sr-only" aria-live="polite"></div>
+<div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+<!-- ============================== HEADER ============================== -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="8" cy="10" r="3" class="brand-node"></circle>
+        <circle cx="8" cy="30" r="3" class="brand-node"></circle>
+        <circle cx="32" cy="20" r="3" class="brand-node"></circle>
+        <path d="M11,10 H20 V20 H29" class="brand-trace"></path>
+        <path d="M11,30 H20 V20" class="brand-trace"></path>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-title">Boolean Logic Circuit Builder</span>
+        <span class="brand-subtitle">Digital Electronics &amp; Boolean Algebra Lab</span>
+      </div>
+    </div>
+    <nav class="header-actions" aria-label="Application actions">
+      <button id="shortcuts-btn" class="icon-btn" type="button" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v12H4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 10h.01M10 10h.01M13 10h.01M16 10h.01M7 13h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <button id="theme-toggle" class="icon-btn theme-btn" type="button" aria-pressed="false" title="Toggle dark / light mode" aria-label="Toggle dark or light mode">
+        <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></g></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content" class="app-main">
+
+  <!-- ============================== INPUT CARD ============================== -->
+  <section class="card input-card" aria-labelledby="input-heading">
+    <h2 id="input-heading" class="card-title">Boolean Expression</h2>
+
+    <div class="toolbar" role="toolbar" aria-label="Expression operator toolbar">
+      <button type="button" class="toolbar-btn" data-insert="·" title="AND (·)"><span class="tb-label">AND</span></button>
+      <button type="button" class="toolbar-btn" data-insert="+" title="OR (+)"><span class="tb-label">OR</span></button>
+      <button type="button" class="toolbar-btn" data-insert="'" title="NOT ( ' )"><span class="tb-label">NOT</span><span class="tb-sub">A'</span></button>
+      <button type="button" class="toolbar-btn" data-insert="⊕" title="XOR (⊕)"><span class="tb-label">XOR</span></button>
+      <button type="button" class="toolbar-btn" data-insert="⊙" title="XNOR (⊙)"><span class="tb-label">XNOR</span></button>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <button type="button" class="toolbar-btn" data-insert="(" title="Open parenthesis">(</button>
+      <button type="button" class="toolbar-btn" data-insert=")" title="Close parenthesis">)</button>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <button type="button" id="btn-backspace-input" class="toolbar-btn" title="Backspace">
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path d="M9 6l-6 6 6 6h11a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H9Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 10l4 4M17 10l-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" id="btn-clear-input" class="toolbar-btn toolbar-btn-danger" title="Clear expression">Clear</button>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <button type="button" id="btn-undo" class="toolbar-btn" title="Undo (Ctrl+Z)" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path d="M9 8 4 12l5 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 12h10a5 5 0 0 1 0 10h-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" id="btn-redo" class="toolbar-btn" title="Redo (Ctrl+Y)" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><path d="M15 8l5 4-5 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 12H10a5 5 0 0 0 0 10h2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <button type="button" id="btn-copy-expr" class="toolbar-btn" title="Copy expression">
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      </button>
+    </div>
+
+    <label for="expr-input" class="sr-only">Boolean expression input</label>
+    <textarea id="expr-input" class="expr-input" rows="2" spellcheck="false" autocomplete="off"
+      placeholder="Type an expression, e.g. (A+B')(CD+E)  — use ' ! ~ for NOT, + for OR, . * or juxtaposition for AND"></textarea>
+
+    <div id="expr-error" class="expr-error" role="alert" hidden></div>
+
+    <div class="expr-preview-row">
+      <span class="preview-label">Preview:</span>
+      <div id="expr-preview" class="expr-preview mono"><span class="placeholder">Your formatted expression will appear here.</span></div>
+    </div>
+
+    <div class="input-actions">
+      <div class="quick-pickers">
+        <label for="example-select" class="sr-only">Example expressions</label>
+        <select id="example-select" class="select-input">
+          <option value="">★ Example expressions…</option>
+        </select>
+        <button type="button" id="btn-random" class="btn btn-ghost">🎲 Random</button>
+      </div>
+      <div class="main-actions">
+        <button type="button" id="btn-reset" class="btn btn-outline">Reset</button>
+        <button type="button" id="btn-generate" class="btn btn-primary">Generate →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== MODE CARDS ============================== -->
+  <div class="mode-grid">
+    <section class="card mode-card" aria-labelledby="gate-heading">
+      <h2 id="gate-heading" class="card-title card-title-sm">Gate Selection</h2>
+      <div class="radio-group" role="radiogroup" aria-labelledby="gate-heading">
+        <label class="radio-pill"><input type="radio" name="gate-mode" value="standard" checked><span>Standard (AND/OR/NOT)</span></label>
+        <label class="radio-pill"><input type="radio" name="gate-mode" value="nand"><span>NAND Only</span></label>
+        <label class="radio-pill"><input type="radio" name="gate-mode" value="nor"><span>NOR Only</span></label>
+        <label class="radio-pill"><input type="radio" name="gate-mode" value="xor"><span>XOR Allowed</span></label>
+        <label class="radio-pill"><input type="radio" name="gate-mode" value="xnor"><span>XNOR Allowed</span></label>
+      </div>
+    </section>
+
+    <section class="card mode-card" aria-labelledby="genmode-heading">
+      <h2 id="genmode-heading" class="card-title card-title-sm">Generation Mode</h2>
+      <div class="radio-group" role="radiogroup" aria-labelledby="genmode-heading">
+        <label class="radio-pill"><input type="radio" name="gen-mode" value="original" checked><span>Original Expression</span></label>
+        <label class="radio-pill"><input type="radio" name="gen-mode" value="simplified"><span>Simplified Expression</span></label>
+      </div>
+    </section>
+
+    <section class="card mode-card info-card" aria-labelledby="info-heading">
+      <h2 id="info-heading" class="card-title card-title-sm">Expression Information</h2>
+      <dl class="info-list">
+        <div class="info-row"><dt>Variables</dt><dd id="info-variables">—</dd></div>
+        <div class="info-row"><dt># of Variables</dt><dd id="info-num-vars">—</dd></div>
+        <div class="info-row"><dt>Truth Table Rows</dt><dd id="info-rows">—</dd></div>
+      </dl>
+    </section>
+  </div>
+
+  <!-- ============================== RESULTS ============================== -->
+  <section id="results-section" hidden>
+
+    <section id="simplify-panel" class="card" aria-labelledby="simplify-heading" hidden>
+      <h2 id="simplify-heading" class="card-title">Simplification Steps</h2>
+      <div id="simplify-steps" class="simplify-steps"></div>
+    </section>
+
+    <section class="card" aria-labelledby="truthtable-heading">
+      <div class="card-header-row">
+        <h2 id="truthtable-heading" class="card-title">Truth Table</h2>
+        <div class="card-header-actions">
+          <button type="button" id="export-csv" class="btn btn-sm btn-outline">Export CSV</button>
+          <button type="button" id="export-pdf" class="btn btn-sm btn-outline">Export PDF</button>
+          <button type="button" id="print-table" class="btn btn-sm btn-outline">Print</button>
+        </div>
+      </div>
+      <div id="truth-table-wrap" class="truth-table-wrap"></div>
+    </section>
+
+    <section class="card" aria-labelledby="circuit-heading">
+      <div class="card-header-row">
+        <h2 id="circuit-heading" class="card-title">Logic Circuit</h2>
+        <div class="card-header-actions">
+          <div class="zoom-controls" role="group" aria-label="Zoom controls">
+            <button type="button" id="zoom-out" class="icon-btn sm" title="Zoom out">−</button>
+            <button type="button" id="zoom-reset" class="icon-btn sm" title="Reset zoom">100%</button>
+            <button type="button" id="zoom-in" class="icon-btn sm" title="Zoom in">+</button>
+            <button type="button" id="zoom-fit" class="icon-btn sm" title="Fit to screen">⇲</button>
+          </div>
+          <button type="button" id="export-svg" class="btn btn-sm btn-outline">Export SVG</button>
+          <button type="button" id="export-png" class="btn btn-sm btn-outline">Export PNG</button>
+          <button type="button" id="print-circuit" class="btn btn-sm btn-outline">Print</button>
+        </div>
+      </div>
+
+      <div class="circuit-layout">
+        <div id="circuit-wrap" class="circuit-wrap" tabindex="0" aria-label="Circuit diagram, scrollable and zoomable"></div>
+        <aside id="gate-info-panel" class="gate-info-panel" aria-live="polite">
+          <p class="placeholder">Click any gate in the diagram to inspect it.</p>
+        </aside>
+      </div>
+    </section>
+
+  </section>
+
+  <p class="hint-footer">Tip: press <kbd>Ctrl</kbd>+<kbd>Enter</kbd> to generate, <kbd>Alt</kbd>+<kbd>D</kbd> to toggle dark mode, or <kbd>?</kbd> for shortcuts.</p>
+</main>
+
+<footer class="app-footer">
+  <p>Built for students of Digital Electronics &amp; Boolean Algebra. Runs entirely in your browser — no data leaves your device.</p>
+</footer>
+
+<!-- ============================== SHORTCUTS DIALOG ============================== -->
+<dialog id="shortcuts-dialog" class="shortcuts-dialog">
+  <h2>Keyboard Shortcuts</h2>
+  <ul class="shortcuts-list">
+    <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd><span>Generate circuit</span></li>
+    <li><kbd>Ctrl</kbd>+<kbd>Z</kbd><span>Undo expression edit</span></li>
+    <li><kbd>Ctrl</kbd>+<kbd>Y</kbd><span>Redo expression edit</span></li>
+    <li><kbd>Alt</kbd>+<kbd>D</kbd><span>Toggle dark / light mode</span></li>
+    <li><kbd>?</kbd><span>Show this dialog</span></li>
+  </ul>
+  <button type="button" id="shortcuts-close" class="btn btn-primary">Close</button>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="parser.js"></script>
+<script src="evaluate.js"></script>
+<script src="truthtable.js"></script>
+<script src="simplify.js"></script>
+<script src="circuit.js"></script>
+<script src="export.js"></script>
+<script src="ui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
